@@ -1,16 +1,17 @@
 package com.example.multithreadingapplication
 
 import android.os.Bundle
+import android.os.Handler
 import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.example.multithreadingapplication.databinding.ActivityMainBinding
-import kotlinx.coroutines.Runnable
 import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private val handler = Handler()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,23 +49,28 @@ class MainActivity : AppCompatActivity() {
         // on Progress
             // load City
         loadCity { city ->
-            // and set it into correspondent text view
-            binding.tvCityValue.text = city
+            handler.post {
+                // and set it into correspondent text view
+                binding.tvCityValue.text = city
+            }
 
             // then load temperature for loaded City,
             loadTemperature(city){ temperature ->
-                // and set it into correspondent text view
-                binding.tvTemperatureValue.text = temperature.toString()
+
+                handler.post {
+                    // and set it into correspondent text view
+                    binding.tvTemperatureValue.text = temperature.toString()
+
 
                     // on Finish:
-                        // hide progress bar
-                binding.progressBar.visibility = View.GONE
+                    // hide progress bar
+                    binding.progressBar.visibility = View.GONE
 
-                        // enable button "load data"
-                binding.btnLoadData.isEnabled = true
+                    // enable button "load data"
+                    binding.btnLoadData.isEnabled = true
+                }
             }
         }
-
     }
 
     private fun loadCity(callback: (String) -> Unit){
