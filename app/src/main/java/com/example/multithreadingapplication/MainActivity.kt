@@ -55,18 +55,16 @@ class MainActivity : AppCompatActivity() {
             loadTemperature(city){ temperature ->
                 // and set it into correspondent text view
                 binding.tvTemperatureValue.text = temperature.toString()
+
+                    // on Finish:
+                        // hide progress bar
+                binding.progressBar.visibility = View.GONE
+
+                        // enable button "load data"
+                binding.btnLoadData.isEnabled = true
             }
         }
 
-
-
-
-                // on Finish:
-            // hide progress bar
-        binding.progressBar.visibility = View.GONE
-
-        // enable button "load data"
-        binding.btnLoadData.isEnabled = true
     }
 
     private fun loadCity(callback: (String) -> Unit){
