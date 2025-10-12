@@ -11,6 +11,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.concurrent.thread
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.suspendCoroutine
 
 class MainActivity : AppCompatActivity() {
 
@@ -24,10 +26,10 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.btnLoadData.setOnClickListener {
-//            CoroutineScope(Dispatchers.Main).launch {
-//                loadData()
-//            }
-            loadDataWithoutCoroutines(1)
+            CoroutineScope(Dispatchers.Main).launch {
+                loadData()
+            }
+//            loadDataWithoutCoroutines(1)
         }
 
     }
@@ -94,8 +96,6 @@ class MainActivity : AppCompatActivity() {
 
 
 
-
-
     private suspend fun loadData() {
 
         Log.d(TAG, "loadData: start ${this@MainActivity}")
@@ -118,7 +118,7 @@ class MainActivity : AppCompatActivity() {
 
         // on Progress
             // load City
-        val city: String = loadCity()
+        val city: String = loadCityWithoutCoroutinesWrapper()
                 // and set it into correspondent text view
         binding.tvCityValue.text = city
             // then load temperature for loaded City,
@@ -147,6 +147,15 @@ class MainActivity : AppCompatActivity() {
         delay(3_000)
 
         return 9
+    }
+
+    private suspend fun loadCityWithoutCoroutinesWrapper(): String{
+        return suspendCoroutine { it: Continuation<String> ->
+            loadCityWithoutCoroutines{ city ->
+                it.resumeWith(Result.success(city))
+//                city
+            }
+        }
     }
 
     private fun loadCityWithoutCoroutines(callback: (String) -> Unit){
