@@ -3,6 +3,7 @@ package com.example.multithreadingapplication
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.multithreadingapplication.databinding.ActivityMainBinding
@@ -16,6 +17,7 @@ import kotlinx.coroutines.withContext
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private val vm: MyViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,71 +27,27 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.btnLoadData.setOnClickListener {
-            lifecycleScope.launch {
-                loadData()
-            }
-
-//            val coroutineScope = CoroutineScope(Dispatchers.Main)
-//            coroutineScope.launch {
-//                loadData()
-//            }
+            vm.loadData()
         }
 
+        vm.uiState.observe(this){
+            state -> render(state)
+        }
+
+        Log.d(TAG, "onCreate: $this")
     }
 
-    private suspend fun loadData() {
-
-        Log.d(TAG, "loadData: start ${this@MainActivity}")
-
-        // TODO:
-
-        // on Start:
-            // disable button "load data"
-        binding.btnLoadData.isEnabled = false
-
-            // show progress bar
-        binding.progressBar.visibility = View.VISIBLE
-
-            // clear City
-        binding.tvCityValue.text = ""
-
-            // clear Temperature
-        binding.tvTemperatureValue.text = ""
-            // show Toast that data is started loading.
-
-        // on Progress
-            // load City
-        val city: String = loadCity()
-                // and set it into correspondent text view
-        binding.tvCityValue.text = city
-            // then load temperature for loaded City,
-        val temperature: Int = loadTemperature(city)
-                // and set it into correspondent text view
-        binding.tvTemperatureValue.text = temperature.toString()
-
-                // on Finish:
-            // hide progress bar
-        binding.progressBar.visibility = View.GONE
-            // enable button "load data"
-        binding.btnLoadData.isEnabled = true
-
-        Log.d(TAG, "loadData: finish ${this@MainActivity}")
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d(TAG, "onDestroy: $this")
     }
 
-    private suspend fun loadCity(): String {
-        withContext(Dispatchers.IO){
-            Thread.sleep(3_000)
-        } // simulate loading ...
-//        delay(3_000)
 
-        return "Kyiv"
-    }
-
-    private suspend fun loadTemperature(city: String): Int {
-//        Thread.sleep(3_000) // simulate loading ...
-        delay(3_000)
-
-        return 9
+    private fun render(state: UiState){
+        binding.btnLoadData.isEnabled = state.isButtonEnabled
+        binding.progressBar.visibility = if (state.showProgress) View.VISIBLE else View.GONE
+        binding.tvCityValue.text = state.city
+        binding.tvTemperatureValue.text = state.temperature?.toString() ?: ""
     }
 
 
