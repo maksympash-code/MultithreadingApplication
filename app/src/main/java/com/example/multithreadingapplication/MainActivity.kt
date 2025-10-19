@@ -7,11 +7,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.multithreadingapplication.databinding.ActivityMainBinding
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.random.Random
 
 class MainActivity : AppCompatActivity() {
 
@@ -25,9 +29,9 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.btnLoadData.setOnClickListener {
-            lifecycleScope.launch {
+//            lifecycleScope.launch {
                 loadData()
-            }
+//            }
 
 //            val coroutineScope = CoroutineScope(Dispatchers.Main)
 //            coroutineScope.launch {
@@ -37,7 +41,7 @@ class MainActivity : AppCompatActivity() {
 
     }
 
-    private suspend fun loadData() {
+    private fun loadData() {
 
         Log.d(TAG, "loadData: start ${this@MainActivity}")
 
@@ -57,37 +61,60 @@ class MainActivity : AppCompatActivity() {
         binding.tvTemperatureValue.text = ""
             // show Toast that data is started loading.
 
-        // on Progress
+
+        val job_city: Deferred<String> = lifecycleScope.async(Dispatchers.IO) {
+            // on Progress
             // load City
-        val city: String = loadCity()
-                // and set it into correspondent text view
-        binding.tvCityValue.text = city
+            val city: String = loadCity()
+
+            city // return city
+        }
+
+        val job_temperature: Deferred<Int> = lifecycleScope.async(Dispatchers.IO) {
             // then load temperature for loaded City,
-        val temperature: Int = loadTemperature(city)
-                // and set it into correspondent text view
-        binding.tvTemperatureValue.text = temperature.toString()
+            val temperature: Int = loadTemperature()
 
-                // on Finish:
-            // hide progress bar
-        binding.progressBar.visibility = View.GONE
+            temperature
+        }
+
+        lifecycleScope.launch {
+//            job_city.join()
+//            job_temperature.join()
+
+            val city: String = job_city.await()
+            val temperature: Int = job_temperature.await()
+
+            // and set it into correspondent text view
+            binding.tvCityValue.text = city
+
+            // and set it into correspondent text view
+            binding.tvTemperatureValue.text = temperature.toString()
+
+            // we rich this point after job_city and job_temperature have finished their duties
+            binding.progressBar.visibility = View.GONE
             // enable button "load data"
-        binding.btnLoadData.isEnabled = true
+            binding.btnLoadData.isEnabled = true
 
-        Log.d(TAG, "loadData: finish ${this@MainActivity}")
+            Log.d(TAG, "loadData: finish ${this@MainActivity}")
+        }
+
+
     }
 
     private suspend fun loadCity(): String {
-        withContext(Dispatchers.IO){
-            Thread.sleep(3_000)
-        } // simulate loading ...
-//        delay(3_000)
+//        withContext(Dispatchers.IO){
+//            Thread.sleep(3_000)
+//        } // simulate loading ...
+        val delay_time = Random.nextInt(2_000, 4_000).toLong()
+        delay(delay_time)
 
         return "Kyiv"
     }
 
-    private suspend fun loadTemperature(city: String): Int {
+    private suspend fun loadTemperature(): Int {
 //        Thread.sleep(3_000) // simulate loading ...
-        delay(3_000)
+        val delay_time = Random.nextInt(2_000, 4_000).toLong()
+        delay(delay_time)
 
         return 9
     }
