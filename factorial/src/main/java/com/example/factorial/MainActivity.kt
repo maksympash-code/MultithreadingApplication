@@ -2,10 +2,10 @@ package com.example.factorial
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import android.util.Log
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.ViewModelProvider
 import com.example.factorial.databinding.ActivityMainBinding
 import java.math.BigInteger
 
@@ -15,6 +15,8 @@ class MainActivity : AppCompatActivity() {
         ActivityMainBinding.inflate(layoutInflater)
     }
 
+    private val viewModel by viewModels<MainViewModel>()
+
     @SuppressLint("SetTextI18n")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,17 +24,17 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.btnCalcFactorial.setOnClickListener {
-            val f = calculate_factorial(binding.etNum.text.toString().toInt())
-            binding.tvFactorial.text = f.toString()
+//            val f = calculate_factorial(binding.etNum.text.toString().toInt())
+//            binding.tvFactorial.text = f.toString()
+//            val viewModel1: MainViewModel = ViewModelProvider(this).get(MainViewModel::class.java)
+//            viewModel
+//            Log.d("XXXX", "onCreate: ")
+            val n = binding.etNum.text.toString()
+            viewModel.calculateFactorial(n)
         }
-    }
 
-    private fun calculate_factorial(n: Int): BigInteger {
-        var f = BigInteger.ONE
-         for (i in 1..n){
-             f *= i.toBigInteger()
-         }
-
-        return f
+        viewModel.factorialLD.observe(this){ fact: String ->
+            binding.tvFactorial.text = fact
+        }
     }
 }
