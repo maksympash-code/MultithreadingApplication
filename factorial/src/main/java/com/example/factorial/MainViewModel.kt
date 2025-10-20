@@ -4,14 +4,13 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.math.BigInteger
 
-class MainViewModel: ViewModel() {
+class MainViewModel : ViewModel() {
     private val _factorialLD = MutableLiveData<String>()
     val factorialLD: LiveData<String>
         get() = _factorialLD
@@ -25,7 +24,9 @@ class MainViewModel: ViewModel() {
         get() = _progress
 
 
-    fun calculateFactorial(n: String?){
+    var job: Job? = null
+
+    fun calculateFactorial(n: String?) {
         if (n.isNullOrEmpty()) {
             _error.value = true
             _progress.value = false
@@ -37,34 +38,33 @@ class MainViewModel: ViewModel() {
 
         val n_int = n.toInt()
 
-        viewModelScope.launch(Dispatchers.Default) {
-            val res = factorial(n_int).toString()
-//            _factorialLD.postValue(res) // postValue - setup data in Main thread
-//            _progress.postValue(false)
-            withContext(Dispatchers.Main){
-                _factorialLD.value = res
-                _progress.value = false
+        job = viewModelScope.launch {
+
+            val res = withContext(Dispatchers.Default) {
+                factorial(n_int).toString()
             }
+
+
+            _factorialLD.value = res
+            _progress.value = false
         }
+
     }
 
-    override fun onCleared() {
-        super.onCleared()
-
-        viewModelScope.cancel()
-    }
-    fun cancelCalculation() {
-        viewModelScope.cancel()
-        _progress.postValue(false)
-    }
 
     private fun factorial(n: Int): BigInteger {
         var f = BigInteger.ONE
-        for (i in 1..n){
+        for (i in 1..n) {
             f *= i.toBigInteger()
         }
-
         return f
     }
 
+    fun cancelCalculation() {
+        job?.cancel()
+        _progress.value = false
+        _error.value = false
+        _factorialLD.value = ""
+
+    }
 }
