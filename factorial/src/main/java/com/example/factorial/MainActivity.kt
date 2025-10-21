@@ -2,15 +2,15 @@ package com.example.factorial
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModelProvider
 import com.example.factorial.databinding.ActivityMainBinding
-import java.math.BigInteger
+import com.example.factorial.state.Error
+import com.example.factorial.state.Factorial
+import com.example.factorial.state.Progress
+import com.example.factorial.state.State
 
 class MainActivity : AppCompatActivity() {
 
@@ -44,9 +44,8 @@ class MainActivity : AppCompatActivity() {
             binding.btnCancel.isEnabled = false
 
             when (state) {
-                is Error -> {
+                is Error ->
                     Toast.makeText(this, "Please enter valid Integer", Toast.LENGTH_SHORT).show()
-                }
 
                 is Progress -> {
                     binding.progressBar.visibility = View.VISIBLE
@@ -55,9 +54,8 @@ class MainActivity : AppCompatActivity() {
                     binding.btnCancel.isEnabled = true
                 }
 
-                is Factorial -> {
+                is Factorial ->
                     binding.tvFactorial.text = state.value
-                }
             }
         }
     }
