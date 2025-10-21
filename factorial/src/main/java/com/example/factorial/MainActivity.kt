@@ -43,18 +43,22 @@ class MainActivity : AppCompatActivity() {
             binding.btnCalcFactorial.isEnabled = true
             binding.btnCancel.isEnabled = false
 
-            if (state is Error) {
-                Toast.makeText(this, "Please enter valid Integer", Toast.LENGTH_SHORT).show()
-            }
-            if (state is Progress){
-                binding.progressBar.visibility = View.VISIBLE
-                binding.etNum.isEnabled = false
-                binding.btnCalcFactorial.isEnabled = false
-                binding.btnCancel.isEnabled = true
-            }
+            when (state) {
+                is Error -> {
+                    Toast.makeText(this, "Please enter valid Integer", Toast.LENGTH_SHORT).show()
+                }
 
-            if (state is Factorial)
-            binding.tvFactorial.text = state.value
+                is Progress -> {
+                    binding.progressBar.visibility = View.VISIBLE
+                    binding.etNum.isEnabled = false
+                    binding.btnCalcFactorial.isEnabled = false
+                    binding.btnCancel.isEnabled = true
+                }
+
+                is Factorial -> {
+                    binding.tvFactorial.text = state.value
+                }
+            }
         }
     }
 }
