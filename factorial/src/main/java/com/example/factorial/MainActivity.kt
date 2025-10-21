@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.example.factorial.databinding.ActivityMainBinding
 import java.math.BigInteger
@@ -26,11 +27,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.btnCalcFactorial.setOnClickListener {
-//            val f = calculate_factorial(binding.etNum.text.toString().toInt())
-//            binding.tvFactorial.text = f.toString()
-//            val viewModel1: MainViewModel = ViewModelProvider(this).get(MainViewModel::class.java)
-//            viewModel
-//            Log.d("XXXX", "onCreate: ")
+
             binding.tvFactorial.text = ""
             val n = binding.etNum.text.toString()
             viewModel.calculateFactorial(n)
@@ -40,27 +37,24 @@ class MainActivity : AppCompatActivity() {
             viewModel.cancelCalculation()
         }
 
-        viewModel.factorialLD.observe(this){ fact: String ->
-            binding.tvFactorial.text = fact
-        }
+        viewModel.state.observe(this){ state: State ->
+            binding.progressBar.visibility = View.GONE
+            binding.etNum.isEnabled = true
+            binding.btnCalcFactorial.isEnabled = true
+            binding.btnCancel.isEnabled = false
 
-        viewModel.error.observe(this){ err: Boolean ->
-            if (err)
+            if (state is Error) {
                 Toast.makeText(this, "Please enter valid Integer", Toast.LENGTH_SHORT).show()
-        }
-
-        viewModel.progress.observe(this){ inProgress: Boolean ->
-            if (inProgress){
+            }
+            if (state is Progress){
                 binding.progressBar.visibility = View.VISIBLE
                 binding.etNum.isEnabled = false
                 binding.btnCalcFactorial.isEnabled = false
                 binding.btnCancel.isEnabled = true
-            } else{
-                binding.progressBar.visibility = View.GONE
-                binding.etNum.isEnabled = true
-                binding.btnCalcFactorial.isEnabled = true
-                binding.btnCancel.isEnabled = false
             }
+
+            if (state is Factorial)
+            binding.tvFactorial.text = state.value
         }
     }
 }
